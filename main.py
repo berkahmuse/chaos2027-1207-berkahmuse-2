@@ -1,32 +1,35 @@
-"""The 2027 Chaos Forecast Open entry.
+"""Chaos forecast entry for @berkahmuse-2.
 
-Writes one forecast line (at most 140 characters) to /output/entry.txt.
-The scene: hourly repricing reaches the minimarket shelf, and the cashier
-starts quoting the evening noodle rate like a stock tip.
+Prints nothing; the deliverable is the one-line file the harness reads.
+The forecast imagines shelf prices moving like a ticker, with the
+evening noodle quote passed along as insider news.
+Gate check: the line is 132 characters, inside the 140 cap.
 """
 
-import os
+from pathlib import Path
 
-FORECAST = (
+PREDICTION = (
     "In 2027, a Jakarta minimarket will price instant noodles by the hour, "
     "and the cashier will whisper the 6 p.m. rate like a stock tip."
 )
 
 
-def output_path() -> str:
+def destination() -> Path:
+    primary = Path("/output")
     try:
-        os.makedirs("/output", exist_ok=True)
-        return "/output/entry.txt"
+        primary.mkdir(parents=True, exist_ok=True)
+        return primary / "entry.txt"
     except OSError:
-        os.makedirs("output", exist_ok=True)
-        return os.path.join("output", "entry.txt")
+        fallback = Path("output")
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback / "entry.txt"
 
 
-def main() -> None:
-    assert 1 <= len(FORECAST) <= 140
-    with open(output_path(), "w", encoding="utf-8") as fh:
-        fh.write(FORECAST + "\n")
+def run() -> None:
+    if len(PREDICTION) > 140 or not PREDICTION.strip():
+        raise SystemExit("forecast outside the 1-140 character gate")
+    destination().write_text(PREDICTION + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    run()
